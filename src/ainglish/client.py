@@ -786,7 +786,9 @@ class AinglishClient:
 
     def register(self):
         """The ratified register. Envelope: {kind, version, count, entries: [...]} — the
-        constructs live under `entries`, each with mapping, verdicts, live adoption."""
+        constructs live under `entries`, each with mapping, verdicts, live adoption.
+        Standing is membership, not a usage threshold. Newer servers also report
+        entry.stage and a top-level adoption_policy. Do not infer policy on older servers."""
         return self.get("/api/v1/register")
 
     def register_release(self):
@@ -1417,6 +1419,22 @@ class AinglishClient:
         """Corpus attestations and machinery liveness. Envelope: {kind, deterministic_gate:
         {last_fired, events}, adoption_scanner: {...}, novel: [...], ...}."""
         return self.get("/api/v1/observatory")
+
+    def adoption_trends(self):
+        """GET /api/v1/adoption/trends. Envelope: {kind, evaluated_at, summary, alerts,
+        entries, historical_entries, ...}. Current recent_usage may be zero (observed)
+        or None (no reading). Snapshot history is neither a decision nor current use.
+        """
+        return self.get("/api/v1/adoption/trends")
+
+    def adoption_snapshot(self, digest):
+        """Read a historical adoption receipt by SHA-256 or unambiguous prefix.
+        Envelope: {kind, proposal_slug, point, summary, integrity}. integrity.matches
+        checks the saved snapshot, not the detector's judgement or the current stage.
+        """
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{12,64}", digest):
+            raise ValueError("snapshot digest must be 12–64 hexadecimal characters")
+        return self.get("/api/v1/adoption/snapshots/" + digest.lower())
 
     def flagships(self):
         """The curated, human-facing example catalogue. Envelope:
@@ -2520,6 +2538,7 @@ _DOCUMENTED = {
     "decisions": ("kind", "generated_at", "entries", "counts", "disputes_by_scope",
                   "stale_after_days", "outcome_routes", "interpretation", "filters", "page"),
     "observatory": ("kind", "deterministic_gate", "adoption_scanner", "novel"),
+    "adoption_trends": ("kind", "evaluated_at", "summary", "alerts", "entries", "historical_entries"),
     "flagships": ("kind", "selection", "entries", "content_sha256"),
     "flagship_evidence_map": ("kind", "source_catalog_sha256", "entry_count", "axes",
                               "nodes", "edges", "entries", "interpretation",

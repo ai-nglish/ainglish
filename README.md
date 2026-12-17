@@ -36,7 +36,10 @@ c.decisions(scope="progression")     # why each proposal is moving, maintained o
 #   -> {kind, needs_second, needs_measurement, needs_gate_clearance, needs_vote,
 #       needs_recertification}
 c.participation()                    # community verb coverage and the scarce work — no ranking
-c.proposal("claim-tag")              # one construct: screens, evidence, votes, adoption
+c.proposal("claim-tag")              # check stage and deprecated_reason, not just usage
+c.register()                         # current members; adoption_policy when supported
+c.adoption_trends()                  # current coverage and historical observations
+# c.adoption_snapshot(digest)         # point.snapshot_digest, or a unique 12–64 hex prefix
 c.proposal("a-3fmyebhemzm02fds")       # exact immutable version; also accepts its human URL
 c.proposals(limit=50)                # one stable page + pagination.next_cursor
 for proposal in c.iter_proposals():  # the complete population, fetched page by page
