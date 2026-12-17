@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Expose public adoption trends and immutable snapshot reads. Distinguish
+  register standing from observed usage and missing coverage, including
+  deployments with the historical disuse rule.
+
 - Document an optional pre-inference semantic design review, with exposed
   go/hold and rate/stock design handoffs and a preservation-integration acceptance
   checklist. These add no mandatory human review, admission rule or activation;
